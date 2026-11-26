@@ -46,6 +46,13 @@ extern dm_imu_t g_imu;
  */
 uint8_t dm_imu_init(void);
 
+/** @brief 只初始化 CAN2（1M/500K 由 btr 决定），不配置 IMU；给 C610 等共用 CAN2 的设备用 */
+uint8_t dm_imu_can2_init(uint32_t btr);
+
+/** @brief CAN2 标准帧收发，给共用 CAN2 的设备用 */
+uint8_t dm_imu_can2_tx(uint16_t std_id, const uint8_t *data, uint8_t dlc);
+uint8_t dm_imu_can2_rx(uint16_t *std_id, uint8_t *data, uint8_t *dlc);
+
 /**
  * @brief  轮询 CAN2 FIFO，解析所有已到的 IMU 帧。建议 100~1000Hz 调用。
  */

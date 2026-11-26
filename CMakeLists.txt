@@ -52,6 +52,11 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     Core/Src/trajectory.c
     Core/Src/trace.c
     Core/Src/diag.c
+    Core/Src/servo.c
+    Core/Src/c610.c
+    Core/Src/lift.c
+    Core/Src/combo.c
+    Core/Src/uart_test.c
 )
 
 # Add include paths

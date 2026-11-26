@@ -90,7 +90,7 @@ static void can2_filter_init(void)
     CAN1->FMR &= ~CAN_FMR_FINIT;
 }
 
-static uint8_t can2_init(uint32_t btr)
+uint8_t dm_imu_can2_init(uint32_t btr)
 {
     GPIO_InitTypeDef gpio = {0};
 
@@ -138,6 +138,32 @@ static uint8_t can2_tx_std(uint16_t std_id, const uint8_t *data, uint8_t dlc)
                                ((uint32_t)data[6] << 16) |
                                ((uint32_t)data[7] << 24);
     CAN2->sTxMailBox[0].TIR |= 1U;   /* TXRQ */
+    return 1U;
+}
+
+/* 给共用 CAN2 的其他设备（C610 等）用的标准帧收发 */
+uint8_t dm_imu_can2_tx(uint16_t std_id, const uint8_t *data, uint8_t dlc)
+{
+    return can2_tx_std(std_id, data, dlc);
+}
+
+uint8_t dm_imu_can2_rx(uint16_t *std_id, uint8_t *data, uint8_t *dlc)
+{
+    if ((CAN2->RF0R & CAN_RF0R_FMP0_Msk) == 0U) return 0U;
+
+    uint32_t rir  = CAN2->sFIFOMailBox[0].RIR;
+    uint32_t rdtr = CAN2->sFIFOMailBox[0].RDTR;
+    uint32_t lo   = CAN2->sFIFOMailBox[0].RDLR;
+    uint32_t hi   = CAN2->sFIFOMailBox[0].RDHR;
+
+    CAN2->RF0R |= CAN_RF0R_RFOM0;
+
+    *std_id = (rir & CAN_RI0R_IDE) ? 0xFFFFU : (uint16_t)((rir >> 21) & 0x7FFU);
+    *dlc = (uint8_t)(rdtr & 0x0FU);
+    data[0] = (uint8_t)lo;         data[1] = (uint8_t)(lo >> 8);
+    data[2] = (uint8_t)(lo >> 16); data[3] = (uint8_t)(lo >> 24);
+    data[4] = (uint8_t)hi;         data[5] = (uint8_t)(hi >> 8);
+    data[6] = (uint8_t)(hi >> 16); data[7] = (uint8_t)(hi >> 24);
     return 1U;
 }
 
@@ -280,7 +306,7 @@ uint8_t dm_imu_init(void)
 
     for (uint8_t i = 0U; i < tries; ++i)
     {
-        if (!can2_init(bauds[i]))
+        if (!dm_imu_can2_init(bauds[i]))
         {
             continue;
         }
@@ -325,7 +351,7 @@ uint8_t dm_imu_init(void)
     }
 
     /* 没找到也把 CAN2 留在首选波特率，主循环可以继续重试 */
-    (void)can2_init(bauds[0]);
+    (void)dm_imu_can2_init(bauds[0]);
     imu_send_active_config();
     g_imu.baud_index = 0U;
     return 0U;

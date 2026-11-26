@@ -124,4 +124,24 @@
  * 正常跑车必须改回 0。 */
 #define APP_DIAG_MODE            0
 
+/* 1 = 上电只测 PA0 舵机：先回 0°，再转到 90° 并保持。
+ * 用来确认转盘舵机接线和 90° 角度。测完改回 0。 */
+#define APP_SERVO_TEST_MODE      0
+
+/* 1 = 上电只测 C610 + M2006（CAN2，1M）：输出轴正转 2 圈（720°）位置闭环。
+ * 用来确认 C610 接线/反馈/方向。测完改回 0。 */
+#define APP_C610_TEST_MODE       0
+
+/* 1 = 上电只测升降脉冲（PD12/PD13）：从最底端缓慢上升 60 秒，
+ * 用来观察最高能升到哪。测完改回 0。 */
+#define APP_LIFT_TEST_MODE       0
+
+/* 1 = 组合测试：升降上 11cm -> 下 5cm -> M2006 转 100°。
+ * 测完改回 0。 */
+#define APP_COMBO_TEST_MODE      0
+
+/* 1 = 只测 OpenMV 串口接收：USART3(PD8/PD9) + USART6(PG9/PG14)，115200。
+ * 收到字节 PF14 翻转并回发。测完改回 0。 */
+#define APP_UART_TEST_MODE       0
+
 #endif /* APP_CONFIG_H */

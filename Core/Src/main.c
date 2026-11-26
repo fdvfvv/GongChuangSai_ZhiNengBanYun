@@ -30,6 +30,11 @@
 #include "trajectory.h"
 #include "trace.h"
 #include "diag.h"
+#include "servo.h"
+#include "c610.h"
+#include "lift.h"
+#include "combo.h"
+#include "uart_test.h"
 
 #include <math.h>
 
@@ -454,6 +459,31 @@ int main(void)
 #if APP_DIAG_MODE
     /* 诊断固件：扫描电机地址并逐个点动，不初始化 IMU/不跑轨迹 */
     diag_run();
+#endif
+
+#if APP_SERVO_TEST_MODE
+    /* 只测 PA0 舵机：回 0° -> 90°，不跑四轮/IMU */
+    servo_test_run();
+#endif
+
+#if APP_C610_TEST_MODE
+    /* 只测 C610 + M2006：输出轴正转 2 圈（720°） */
+    c610_test_run();
+#endif
+
+#if APP_LIFT_TEST_MODE
+    /* 只测升降脉冲：从最底端缓慢上升 60 秒 */
+    lift_test_run();
+#endif
+
+#if APP_COMBO_TEST_MODE
+    /* 组合测试：升降上 11cm -> 下 5cm -> M2006 转 100° */
+    combo_test_run();
+#endif
+
+#if APP_UART_TEST_MODE
+    /* 只测 OpenMV 串口接收：USART3/USART6，收到字节翻转 PF14 并回发 */
+    uart_test_run();
 #endif
 
     /* 1. 等 CAN1 能退出初始化：冷上电时 CAN 收发器/驱动器供电比 MCU 慢，
